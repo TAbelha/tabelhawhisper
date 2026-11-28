@@ -50,6 +50,39 @@ def test_continuous_speech_does_not_become_background() -> None:
     assert levels[-1] > 0.0
 
 
+def test_music_resume_converges_within_long_window() -> None:
+    # Music paused mid-take (floor drops to the quiet room), then resumed: the
+    # bars must settle back within the long window, not ~30 s later.
+    gate = NoiseGate()
+    feed(gate, MUSIC * 6)
+    feed(gate, [-56.0] * 40)
+    loud = [-41.0, -38.0, -36.0, -40.0, -39.0]
+    levels = feed(gate, loud * ((NoiseGate.LONG_WINDOW + 8) // len(loud) + 1))
+    assert gate.floor_db is not None
+    assert gate.floor_db >= -42
+    assert max(levels[-8:]) < 0.2
+
+
+def test_speech_with_gaps_over_music_keeps_floor() -> None:
+    gate = NoiseGate()
+    feed(gate, MUSIC * 6)
+    for _ in range(10):
+        feed(gate, [-30.0] * 12 + MUSIC)  # 1.5 s of speech, 0.64 s gap
+    assert gate.floor_db is not None
+    assert gate.floor_db <= -42
+    assert gate.update(rms_at(-30.0)) >= 0.3
+
+
+def test_speech_with_brief_dips_does_not_jump_floor() -> None:
+    gate = NoiseGate()
+    feed(gate, MUSIC * 6)
+    for _ in range(5):
+        feed(gate, [-30.0] * 16 + [-46.0, -47.0])
+    assert gate.floor_db is not None
+    assert gate.floor_db <= -40
+    assert gate.update(rms_at(-30.0)) >= 0.3
+
+
 def test_floor_falls_immediately() -> None:
     gate = NoiseGate()
     feed(gate, MUSIC * 6)

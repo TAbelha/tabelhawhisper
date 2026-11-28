@@ -176,14 +176,18 @@ class NoiseGate:
 
     The floor is a low percentile of the last few seconds of chunk loudness. It
     drops immediately when the room gets quieter but rises slowly, so a long
-    stretch of continuous speech is not mistaken for background. Steady sound at
-    the floor (music, fans) maps to 0; only what rises clearly above it shows.
+    stretch of continuous speech is not mistaken for background. A sustained
+    louder background (music resuming mid-take) never dips, while speech always
+    has gaps that reach the background, so the floor may also rise at once to the
+    quietest chunk of the last ``LONG_WINDOW`` chunks. Steady sound at the floor
+    (music, fans) maps to 0; only what rises clearly above it shows.
     """
 
     # Tuned on recordings with lo-fi playing through the laptop speakers and the
     # mic at ~27%: the voice can sit only 6-10 dB above the music, so the margin
     # is small and the range short. Music peaks may flicker slightly.
     WINDOW = 24  # chunks (~3 s at 128 ms per chunk)
+    LONG_WINDOW = 48  # chunks (~6 s): longer than any unbroken speech run
     PERCENTILE = 0.25
     WARMUP = 8  # chunks during which the floor follows the target freely
     RISE_DB_PER_CHUNK = 0.05  # slow, so long speech does not lift the floor
@@ -194,6 +198,7 @@ class NoiseGate:
 
     def __init__(self) -> None:
         self._window: deque[float] = deque(maxlen=self.WINDOW)
+        self._long: deque[float] = deque(maxlen=self.LONG_WINDOW)
         self._floor: float | None = None
         self._seen = 0
 
@@ -206,13 +211,15 @@ class NoiseGate:
         if db < SILENCE_DB:
             return 0.0
         self._window.append(db)
+        self._long.append(db)
         self._seen += 1
         ordered = sorted(self._window)
         target = ordered[int(self.PERCENTILE * (len(ordered) - 1))]
         if self._floor is None or target < self._floor or self._seen <= self.WARMUP:
             floor = target
         else:
-            floor = min(target, self._floor + self.RISE_DB_PER_CHUNK)
+            rise = max(self._floor + self.RISE_DB_PER_CHUNK, min(self._long))
+            floor = min(target, rise)
         self._floor = _clamp(floor, self.FLOOR_MIN, self.FLOOR_MAX)
         return _clamp((db - self._floor - self.MARGIN_DB) / self.RANGE_DB, 0.0, 1.0)
 
