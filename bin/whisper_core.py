@@ -32,6 +32,7 @@ from array import array
 from collections import deque
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 STATE_PATH = Path("/tmp/tabelhawhisper.json")
 LEVELS_PATH = Path("/tmp/tabelhawhisper-levels.json")
@@ -48,6 +49,7 @@ DEFAULTS = {
     "model": "small",
     "language": "auto",  # auto | pt | en | ... (auto detects pt/en mixed per segment)
     "multilingual": True,  # detect language independently on every segment
+    "languages": ["pt", "en"],  # restrict auto-detection to these codes; [] = any language
     "copy_clipboard": True,
     "history_size": 100,
     "engine": "faster-whisper",
@@ -249,10 +251,66 @@ def write_history(entry: dict, history_size: int = 100) -> None:
     _atomic_write_json(HISTORY_PATH, history, indent=2)
 
 
+def allowed_languages(cfg: dict) -> frozenset[str] | None:
+    """Language codes auto-detection may pick, or None for no restriction."""
+    raw = cfg.get("languages")
+    if isinstance(raw, str):
+        raw = [raw]
+    if not raw:
+        return None
+    codes = frozenset(c.strip().lower() for c in raw if isinstance(c, str) and c.strip())
+    return codes or None
+
+
+class LanguageRestrictedModel:
+    """Proxy over faster-whisper's ctranslate2 model that limits language detection.
+
+    faster-whisper picks a window's language as the top entry of
+    ``detect_language`` over every language Whisper knows, so a music-only window
+    can come out as Korean or Russian. This keeps only the allowed codes (in their
+    original order) and delegates everything else to the wrapped model. When the
+    filter would leave nothing, the unfiltered ranking is returned.
+    """
+
+    def __init__(self, inner: Any, allowed: frozenset[str] | None) -> None:
+        self._inner = inner
+        self.allowed = allowed
+
+    def __getattr__(self, name: str):
+        if name == "_inner":
+            raise AttributeError(name)
+        return getattr(self._inner, name)
+
+    def detect_language(self, *args, **kwargs) -> list[list[tuple[str, float]]]:
+        results = self._inner.detect_language(*args, **kwargs)
+        if self.allowed is None:
+            return results
+        filtered = []
+        for ranking in results:
+            kept = [(tok, prob) for tok, prob in ranking if tok[2:-2] in self.allowed]
+            filtered.append(kept or ranking)
+        return filtered
+
+
+def restrict_languages(model: Any, languages: object) -> None:
+    """Limit ``model``'s language detection to ``languages`` (wraps only once)."""
+    allowed = allowed_languages({"languages": languages})
+    inner = model.model
+    if isinstance(inner, LanguageRestrictedModel):
+        inner.allowed = allowed
+    else:
+        model.model = LanguageRestrictedModel(inner, allowed)
+
+
 _MODEL = None
 
 
-def get_model(model_size: str, language: str | None = None, device: str = "cpu"):
+def get_model(
+    model_size: str,
+    language: str | None = None,
+    device: str = "cpu",
+    languages: object = None,
+):
     import faster_whisper
 
     global _MODEL
@@ -264,6 +322,7 @@ def get_model(model_size: str, language: str | None = None, device: str = "cpu")
                 _MODEL = faster_whisper.WhisperModel(model_size, device="cpu")
             else:
                 raise
+    restrict_languages(_MODEL, languages)
     return _MODEL
 
 
@@ -271,12 +330,14 @@ def transcribe_options(cfg: dict) -> tuple[str | None, bool]:
     """Resolve the kwargs for ``model.transcribe`` from config.
 
     ``language="auto"`` (or empty/``None``) becomes ``None`` so faster-whisper
-    auto-detects; ``multilingual`` enables per-segment language detection so pt
-    and en can be mixed within a single recording.
+    auto-detects (among ``languages``, see ``restrict_languages``);
+    ``multilingual`` enables per-segment language detection so pt and en can be
+    mixed within a single recording. A pinned language disables it, since
+    faster-whisper would otherwise re-detect every segment and ignore the pin.
     """
     raw = cfg.get("language") or "auto"
     lang = None if raw in ("auto", "", None) else raw
-    multilingual = bool(cfg.get("multilingual", True))
+    multilingual = lang is None and bool(cfg.get("multilingual", True))
     return lang, multilingual
 
 
@@ -287,8 +348,9 @@ def transcribe_file(
     device: str = "cpu",
     multilingual: bool = True,
     beam_size: int = 5,
+    languages: object = None,
 ) -> str:
-    model = get_model(model_size, language, device)
+    model = get_model(model_size, language, device, languages=languages)
     lang, ml = transcribe_options({"language": language, "multilingual": multilingual})
     segments, _ = model.transcribe(
         path,

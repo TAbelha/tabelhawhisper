@@ -37,7 +37,7 @@ def worker_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qpaths: Path) ->
     out: dict = {"notes": [], "clip": [], "delivered": []}
     monkeypatch.setattr(tw, "_notify", lambda t: out["notes"].append(t))
     monkeypatch.setattr(tw, "_clipboard_store", lambda t: out["clip"].append(t))
-    monkeypatch.setattr(tw, "transcribe_file", lambda *_a: "olá\nmundo")
+    monkeypatch.setattr(tw, "transcribe_file", lambda *_a, **_k: "olá\nmundo")
     wav = tmp_path / "tabelhawhisper-1.wav"
     wav.write_bytes(b"")
     out["job"] = {

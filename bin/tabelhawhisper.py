@@ -489,6 +489,7 @@ def _process_job(job: dict, cfg: dict) -> None:
             cfg.get("device", "cpu"),
             cfg.get("multilingual", True),
             cfg.get("beam_size", 5),
+            languages=cfg.get("languages"),
         )
     except Exception as e:
         log(f"work: transcribe error job={job['id']}: {e}")

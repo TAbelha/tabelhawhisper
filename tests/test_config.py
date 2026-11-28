@@ -45,6 +45,22 @@ def test_transcribe_options_resolves_pinned() -> None:
     assert ml is False
 
 
+def test_transcribe_options_pinned_language_disables_multilingual() -> None:
+    cfg = {"language": "pt", "multilingual": True}
+    assert transcribe_options(cfg) == ("pt", False)
+
+
+def test_languages_default() -> None:
+    cfg = load_config(Path("/nonexistent/tabelhawhisper-test.toml"))
+    assert cfg["languages"] == ["pt", "en"]
+
+
+def test_languages_override(tmp_path: Path) -> None:
+    p = tmp_path / "c.toml"
+    p.write_text('languages = ["pt"]\n')
+    assert load_config(p)["languages"] == ["pt"]
+
+
 def test_transcribe_options_resolves_empty_as_auto() -> None:
     cfg = {"language": "", "multilingual": True}
     lang, ml = transcribe_options(cfg)

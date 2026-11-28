@@ -186,7 +186,9 @@ def test_worker_drains_queue_in_order(env: dict, monkeypatch: pytest.MonkeyPatch
             }
         )
     seen: list = []
-    monkeypatch.setattr(tw, "transcribe_file", lambda wav, *a: seen.append(wav) or f"t{wav[-8:-4]}")
+    monkeypatch.setattr(
+        tw, "transcribe_file", lambda wav, *a, **_k: seen.append(wav) or f"t{wav[-8:-4]}"
+    )
     monkeypatch.setattr(tw, "load_config", lambda: {"model": "x", "language": "pt"})
     monkeypatch.setattr(tw, "_set_procname", lambda _n: None)
     tw.work()
@@ -204,7 +206,7 @@ def test_worker_transcribe_error_goes_to_history(env: dict, monkeypatch) -> None
         {"id": "1000", "wav": str(tmp / "tabelhawhisper-1000.wav"), "mode": "wav", "attempts": 0}
     )
 
-    def boom(*_a):
+    def boom(*_a, **_k):
         raise RuntimeError("model missing")
 
     monkeypatch.setattr(tw, "transcribe_file", boom)

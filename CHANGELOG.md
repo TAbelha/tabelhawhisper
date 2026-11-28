@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `languages` (default `["pt", "en"]`): language auto-detection only picks among these codes, so a music-only stretch at the end of a take no longer comes out as Korean/Russian (it can still be transcribed as short pt/en junk)
+- Fix: a pinned `language` was overridden by per-segment detection when `multilingual = true`; pinning now disables it
+
 ## 3.0.0
 
 - **Breaking:** internal ids renamed from `whisper-dictate`/`whisperDictate` to `tabelhawhisper`: DMS plugin id and IPC target (`dms ipc call tabelhawhisper ...`), plugin dir, `bin/tabelhawhisper.py`, config dir (`~/.config/tabelha/tabelhawhisper/`), niri wrapper (`tabelhawhisper.sh`), `/tmp/tabelhawhisper*` runtime files, `TABELHAWHISPER_CONFIG` env var

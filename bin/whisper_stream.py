@@ -30,7 +30,9 @@ RETRANSCRIBE_EVERY = 2.0
 
 def main() -> None:
     cfg = load_config()
-    model = get_model(cfg["model"], cfg["language"], cfg.get("device", "cpu"))
+    model = get_model(
+        cfg["model"], cfg["language"], cfg.get("device", "cpu"), languages=cfg.get("languages")
+    )
     lang, multilingual = transcribe_options(cfg)
     beam_size = cfg.get("beam_size", 5)
     vad_parameters = {"threshold": 0.3, "min_speech_duration_ms": 150, "speech_pad_ms": 300}
