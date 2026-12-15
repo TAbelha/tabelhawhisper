@@ -27,6 +27,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from whisper_core import (
@@ -43,6 +44,7 @@ from whisper_core import (
     write_state,
 )
 from whisper_deliver import capture_target, deliver
+from whisper_media import pause_media, resume_media
 from whisper_queue import (
     clear_queue,
     enqueue,
@@ -247,6 +249,14 @@ def _clear_levels() -> None:
         LEVELS_PATH.unlink(missing_ok=True)
 
 
+def _media(action: Callable[[str | None], None], wav: str | None) -> None:
+    """Pause/resume the media players; a failure there must never break a take."""
+    try:
+        action(wav)
+    except Exception as e:
+        log(f"{getattr(action, '__name__', 'media')} failed: {e}")
+
+
 def _kick_worker() -> None:
     """Spawn a worker; it exits at once if another one already holds the lock."""
     _spawn([sys.executable, str(SCRIPT_DIR / "tabelhawhisper.py"), "work"])
@@ -312,12 +322,15 @@ def start(cfg: dict, send: bool | None = None) -> None:
         pids = [pw.pid, st.pid]
 
     PID_FILE.write_text(json.dumps({"pids": pids, "mode": mode}))
+    if cfg.get("pause_media") is True:
+        _media(pause_media, wav)
     time.sleep(0.5)
     live = find_pwrec()
     log(f"after start pwrec_alive={live}")
     if not live:
         write_state({"state": "error", "text": START_FAILED_TEXT}, expect={"wav": wav})
         PID_FILE.unlink(missing_ok=True)
+        _media(resume_media, wav)
         return
     if writer is not None:
         writer.join()  # blocks until pw-record is killed (stop) and the pipe closes
@@ -361,6 +374,7 @@ def stop(cfg: dict, send: bool | None = None) -> None:
             log(f"stop: killing orphan pw-record {orphans} (state={cur})")
             _kill(orphans)
             PID_FILE.unlink(missing_ok=True)
+            _media(resume_media, state.get("wav"))
         return
     mode = state.get("mode", "wav")
     wav = state.get("wav")
@@ -378,6 +392,7 @@ def stop(cfg: dict, send: bool | None = None) -> None:
     log(f"stop killing pids={pids} mode={mode}")
     _kill(pids)
     PID_FILE.unlink(missing_ok=True)
+    _media(resume_media, wav)
 
     if mode == "streaming":
         text = read_state().get("text", "")
@@ -545,6 +560,7 @@ def cancel_recording(cfg: dict) -> None:
                 Path(path).unlink(missing_ok=True)
     write_state({"state": "idle", "text": ""}, expect={"wav": wav})
     _clear_levels()
+    _media(resume_media, wav)
     log("cancel-recording done")
 
 

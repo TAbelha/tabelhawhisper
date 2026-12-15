@@ -52,6 +52,7 @@ Besides model/language/mode:
 | --- | --- | --- |
 | `languages` | `["pt", "en"]` | Languages auto-detection may pick (per segment with `multilingual`); `[]` allows any. |
 | `compute_type` | `""` | Weight precision. Empty = `int8` on the CPU (about twice as fast as `float32`) and the model's own (`float16`) on CUDA. |
+| `pause_media` | `true` | Pause playing media (Spotify, browser video, any MPRIS player) during a take and resume only what it paused. |
 | `save_audio` | `false` | Keep a copy of each take (wav mode). Off means never saved. |
 | `save_audio_dir` | `""` | Where to save; empty = `~/.local/share/tabelha/tabelhawhisper/recordings`. |
 | `send_to_agent` | `false` | Submit the transcript to the focused herdr agent pane. |

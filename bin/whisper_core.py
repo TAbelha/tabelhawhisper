@@ -57,6 +57,7 @@ DEFAULTS = {
     "compute_type": "",  # empty -> int8 on cpu (~2x faster), the model's own on cuda
     "beam_size": 5,  # higher = more accurate, slower
     "mode": "wav",  # wav | streaming
+    "pause_media": True,  # pause playing media (MPRIS) during a take, then resume it
     "save_audio": False,  # keep a copy of every recording (only `true` enables it)
     "save_audio_dir": "",  # empty -> DEFAULT_RECORDINGS_DIR
     "send_to_agent": False,  # submit the transcript to the herdr agent pane focused at stop

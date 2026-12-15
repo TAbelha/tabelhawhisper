@@ -13,6 +13,10 @@ engine = "faster-whisper"  # transcription engine
 device = "cpu"             # cpu (default) or cuda if you have a working GPU stack
 compute_type = ""          # empty = int8 on cpu (~2x faster, same text), float16 on cuda; or int8 | float16 | float32
 
+# Pause whatever is playing (Spotify, browser video...) while a take is recorded
+# and resume it when the take ends; media that was already paused stays paused.
+pause_media = true
+
 # Saved recordings (wav mode). Only save_audio = true writes anything; with
 # false nothing is saved, whatever save_audio_dir says.
 save_audio = false
