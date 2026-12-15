@@ -23,6 +23,10 @@ OLD_DATA_DIR="$HOME/.local/share/tabelha/tabelhawhisper"
 if [ ! -e "$DATA_DIR" ] && [ -d "$OLD_DATA_DIR" ]; then
     mkdir -p "$(dirname "$DATA_DIR")"
     mv "$OLD_DATA_DIR" "$DATA_DIR"
+    # History entries store absolute recording paths
+    if [ -f "$CFG_DIR/history.json" ]; then
+        sed -i "s#$OLD_DATA_DIR/#$DATA_DIR/#g" "$CFG_DIR/history.json"
+    fi
     echo "    migrated $OLD_DATA_DIR -> $DATA_DIR"
 fi
 
