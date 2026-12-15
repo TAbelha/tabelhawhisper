@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-import tabelhawhisper as tw
+import dms_dictation as tw
 import whisper_core
 import whisper_queue
-from tabelhawhisper import resolve_send
+from dms_dictation import resolve_send
 
 TARGET = {"session": "twtest", "pane_id": "p1", "agent": "claude", "label": "claude"}
 
@@ -38,7 +38,7 @@ def worker_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qpaths: Path) ->
     monkeypatch.setattr(tw, "_notify", lambda t: out["notes"].append(t))
     monkeypatch.setattr(tw, "_clipboard_store", lambda t: out["clip"].append(t))
     monkeypatch.setattr(tw, "transcribe_file", lambda *_a, **_k: "olá\nmundo")
-    wav = tmp_path / "tabelhawhisper-1.wav"
+    wav = tmp_path / "dms-dictation-1.wav"
     wav.write_bytes(b"")
     out["job"] = {
         "id": "1",
@@ -112,7 +112,7 @@ def test_stop_captures_target_when_send(tmp_path: Path, monkeypatch, qpaths: Pat
     monkeypatch.setattr(tw, "_kill", lambda _p: None)
     monkeypatch.setattr(tw, "_kick_worker", lambda: None)
     monkeypatch.setattr(tw, "capture_target", lambda: (TARGET, None))
-    wav = tmp_path / "tabelhawhisper-5.wav"
+    wav = tmp_path / "dms-dictation-5.wav"
     wav.write_bytes(b"")
     whisper_core.write_state(
         {"state": "recording", "mode": "wav", "wav": str(wav), "start": 1.0, "send": True}

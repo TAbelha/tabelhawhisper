@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import tabelhawhisper as tw
+import dms_dictation as tw
 import whisper_core
 import whisper_queue
 from whisper_core import read_state, write_state
@@ -46,7 +46,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qpaths: Path) -> dict:
 
 
 def _recording(tmp_path: Path, *, state: str = "recording", ts: str = "1700000000000") -> str:
-    wav = str(tmp_path / f"tabelhawhisper-{ts}.wav")
+    wav = str(tmp_path / f"dms-dictation-{ts}.wav")
     _make_wav(Path(wav))
     write_state({"state": state, "mode": "wav", "wav": wav, "start": 1_700_000_000.0, "send": None})
     (tmp_path / "pids.json").write_text(json.dumps({"pids": [4242], "mode": "wav"}))
@@ -175,11 +175,11 @@ def test_kill_sends_sigcont_first(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_worker_drains_queue_in_order(env: dict, monkeypatch: pytest.MonkeyPatch) -> None:
     tmp = env["tmp"]
     for ts in ("1000", "3000", "2000"):
-        _make_wav(tmp / f"tabelhawhisper-{ts}.wav")
+        _make_wav(tmp / f"dms-dictation-{ts}.wav")
         whisper_queue.enqueue(
             {
                 "id": ts,
-                "wav": str(tmp / f"tabelhawhisper-{ts}.wav"),
+                "wav": str(tmp / f"dms-dictation-{ts}.wav"),
                 "mode": "wav",
                 "attempts": 0,
                 "saved": None,
@@ -201,9 +201,9 @@ def test_worker_drains_queue_in_order(env: dict, monkeypatch: pytest.MonkeyPatch
 
 def test_worker_uses_configured_compute_type(env: dict, monkeypatch) -> None:
     tmp = env["tmp"]
-    _make_wav(tmp / "tabelhawhisper-1000.wav")
+    _make_wav(tmp / "dms-dictation-1000.wav")
     whisper_queue.enqueue(
-        {"id": "1000", "wav": str(tmp / "tabelhawhisper-1000.wav"), "mode": "wav", "attempts": 0}
+        {"id": "1000", "wav": str(tmp / "dms-dictation-1000.wav"), "mode": "wav", "attempts": 0}
     )
     seen: list = []
     monkeypatch.setattr(
@@ -218,9 +218,9 @@ def test_worker_uses_configured_compute_type(env: dict, monkeypatch) -> None:
 
 def test_worker_transcribe_error_goes_to_history(env: dict, monkeypatch) -> None:
     tmp = env["tmp"]
-    _make_wav(tmp / "tabelhawhisper-1000.wav")
+    _make_wav(tmp / "dms-dictation-1000.wav")
     whisper_queue.enqueue(
-        {"id": "1000", "wav": str(tmp / "tabelhawhisper-1000.wav"), "mode": "wav", "attempts": 0}
+        {"id": "1000", "wav": str(tmp / "dms-dictation-1000.wav"), "mode": "wav", "attempts": 0}
     )
 
     def boom(*_a, **_k):
@@ -237,8 +237,8 @@ def test_worker_transcribe_error_goes_to_history(env: dict, monkeypatch) -> None
 
 def test_cancel_recording_keeps_queue(env: dict) -> None:
     tmp = env["tmp"]
-    _make_wav(tmp / "tabelhawhisper-1.wav")
-    whisper_queue.enqueue({"id": "1", "wav": str(tmp / "tabelhawhisper-1.wav")})
+    _make_wav(tmp / "dms-dictation-1.wav")
+    whisper_queue.enqueue({"id": "1", "wav": str(tmp / "dms-dictation-1.wav")})
     wav = _recording(tmp, ts="2")
     tw.cancel_recording({})
     assert read_state()["state"] == "idle"
@@ -249,14 +249,14 @@ def test_cancel_recording_keeps_queue(env: dict) -> None:
 
 def test_cancel_queue_keeps_recording(env: dict, monkeypatch) -> None:
     tmp = env["tmp"]
-    _make_wav(tmp / "tabelhawhisper-1.wav")
-    whisper_queue.enqueue({"id": "1", "wav": str(tmp / "tabelhawhisper-1.wav")})
+    _make_wav(tmp / "dms-dictation-1.wav")
+    whisper_queue.enqueue({"id": "1", "wav": str(tmp / "dms-dictation-1.wav")})
     _recording(tmp, ts="2")
     monkeypatch.setattr(tw, "worker_pid", lambda: 777)
     monkeypatch.setattr(tw, "_is_worker", lambda pid: pid == 777)
     tw.cancel_queue({})
     assert whisper_queue.list_jobs() == []
-    assert not (tmp / "tabelhawhisper-1.wav").exists()
+    assert not (tmp / "dms-dictation-1.wav").exists()
     assert read_state()["state"] == "recording"
     assert env["kill"] == [("force", [777])]
 

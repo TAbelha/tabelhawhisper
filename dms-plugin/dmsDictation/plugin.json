@@ -1,9 +1,9 @@
 {
-  "id": "tabelhawhisper",
-  "name": "TAbelhaWhisper",
+  "id": "dmsDictation",
+  "name": "DMS Dictation",
   "description": "Voice dictation: record, transcribe with faster-whisper, floating pill with controls and wave bars, transcription history in the bar.",
   "category": "utilities",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "author": "Ian Soares",
   "icon": "mic",
   "type": "composite",
@@ -15,7 +15,7 @@
   "permissions": ["process"],
   "requires_dms": ">=1.2.0",
   "dependencies": ["faster-whisper", "pipewire", "pw-record", "notify-send", "wl-clipboard"],
-  "repo": "https://github.com/TAbelha/tabelhawhisper",
+  "repo": "https://github.com/ianptkcs/dms-dictation",
   "compositors": ["any"],
   "distro": ["any"]
 }

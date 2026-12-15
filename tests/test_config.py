@@ -13,7 +13,7 @@ from whisper_core import (
 
 
 def test_defaults_when_no_file() -> None:
-    cfg = load_config(Path("/nonexistent/tabelhawhisper-test.toml"))
+    cfg = load_config(Path("/nonexistent/dms-dictation-test.toml"))
     assert cfg["model"] == DEFAULTS["model"]
     assert cfg["copy_clipboard"] is True
     assert cfg["history_size"] == 100
@@ -51,7 +51,7 @@ def test_transcribe_options_pinned_language_disables_multilingual() -> None:
 
 
 def test_languages_default() -> None:
-    cfg = load_config(Path("/nonexistent/tabelhawhisper-test.toml"))
+    cfg = load_config(Path("/nonexistent/dms-dictation-test.toml"))
     assert cfg["languages"] == ["pt", "en"]
 
 
@@ -69,7 +69,7 @@ def test_transcribe_options_resolves_empty_as_auto() -> None:
 
 
 def test_new_defaults() -> None:
-    cfg = load_config(Path("/nonexistent/tabelhawhisper-test.toml"))
+    cfg = load_config(Path("/nonexistent/dms-dictation-test.toml"))
     assert cfg["mode"] == "wav"
     assert cfg["save_audio"] is False
     assert cfg["save_audio_dir"] == ""

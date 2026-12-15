@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""tabelhawhisper orchestrator.
+"""dms-dictation orchestrator.
 
 Two modes: wav (file-based, pause via SIGSTOP/SIGCONT) and streaming (pipe-based, no pause).
 
-Recorder states (``/tmp/tabelhawhisper.json``):
+Recorder states (``/tmp/dms-dictation.json``):
 idle -> recording <-> paused -> transcribing (only while the wav is finalized) -> idle.
 In wav mode ``stop`` hands the finished take to the on-disk queue (``whisper_queue``)
 and frees the recorder right away, so a new take can start while a single
-background worker (``work``, procname ``twhisper-tx``) transcribes earlier ones.
+background worker (``work``, procname ``dms-dictate-tx``) transcribes earlier ones.
 The worker never writes the recorder state; the pill reads the queue count from
-``/tmp/tabelhawhisper-queue.json``.
+``/tmp/dms-dictation-queue.json``.
 
-History persisted in ~/.config/tabelha/tabelhawhisper/history.json.
+History persisted in ~/.config/dms-dictation/history.json.
 """
 
 from __future__ import annotations
@@ -55,11 +55,11 @@ from whisper_queue import (
 )
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-PID_FILE = Path("/tmp/tabelhawhisper.pids")
-LOG_FILE = Path("/tmp/tabelhawhisper.log")
+PID_FILE = Path("/tmp/dms-dictation.pids")
+LOG_FILE = Path("/tmp/dms-dictation.log")
 
 MAX_LEVEL_SAMPLES = 60
-WORKER_PROCNAME = "twhisper-tx"
+WORKER_PROCNAME = "dms-dictate-tx"
 FINALIZE_TIMEOUT_S = 3.0
 START_FAILED_TEXT = "não foi possível iniciar a gravação (microfone/PipeWire indisponível)"
 
@@ -163,7 +163,7 @@ def _notify(text: str) -> None:
                 "-h",
                 "boolean:suppress-sound:true",
                 "-a",
-                "TAbelhaWhisper",
+                "DMS Dictation",
                 "Transcrição",
                 text[:500],
             ],
@@ -259,7 +259,7 @@ def _media(action: Callable[[str | None], None], wav: str | None) -> None:
 
 def _kick_worker() -> None:
     """Spawn a worker; it exits at once if another one already holds the lock."""
-    _spawn([sys.executable, str(SCRIPT_DIR / "tabelhawhisper.py"), "work"])
+    _spawn([sys.executable, str(SCRIPT_DIR / "dms_dictation.py"), "work"])
 
 
 def start(cfg: dict, send: bool | None = None) -> None:
@@ -268,7 +268,7 @@ def start(cfg: dict, send: bool | None = None) -> None:
         log("start: already recording, ignored")
         return
     start_ts = time.time()
-    wav = f"/tmp/tabelhawhisper-{time.time_ns() // 1_000_000}.wav"
+    wav = f"/tmp/dms-dictation-{time.time_ns() // 1_000_000}.wav"
     mode = cfg.get("mode", "wav")
     write_state(
         {
@@ -280,7 +280,7 @@ def start(cfg: dict, send: bool | None = None) -> None:
             "wav": wav,
             "send": send,
             "python": sys.executable,
-            "script": str(SCRIPT_DIR / "tabelhawhisper.py"),
+            "script": str(SCRIPT_DIR / "dms_dictation.py"),
         }
     )
     log(f"start mode={mode} wav={wav} send={send}")
@@ -604,8 +604,8 @@ def toggle(cfg: dict, send: bool | None = None) -> None:
 
 
 def main() -> None:
-    _set_procname("twhisper")
-    ap = argparse.ArgumentParser(prog="tabelhawhisper")
+    _set_procname("dms-dictation")
+    ap = argparse.ArgumentParser(prog="dms-dictation")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("toggle", "start", "stop"):
         sp = sub.add_parser(name)

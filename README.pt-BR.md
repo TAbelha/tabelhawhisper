@@ -1,6 +1,6 @@
 <div align="center">
 
-# tabelhawhisper
+# dms-dictation
 
 **Ditado local por voz no Linux: aperta a tecla, fala, o texto cai no clipboard.**
 
@@ -46,8 +46,8 @@ mostra o que passa dele. O gate mexe só nas barras, não na transcrição.
 
 ## Configuração
 
-`~/.config/tabelha/tabelhawhisper/config.toml` (veja
-[`config/tabelhawhisper.toml.example`](config/tabelhawhisper.toml.example)).
+`~/.config/dms-dictation/config.toml` (veja
+[`config/dms-dictation.toml.example`](config/dms-dictation.toml.example)).
 Além de modelo/idioma/modo:
 
 | Chave | Padrão | O que faz |
@@ -56,12 +56,12 @@ Além de modelo/idioma/modo:
 | `compute_type` | `""` | Precisão dos pesos. Vazio = `int8` na CPU (cerca de 2x mais rápido que `float32`) e a do próprio modelo (`float16`) na CUDA. |
 | `pause_media` | `true` | Pausa o que estiver tocando (Spotify, vídeo no navegador, qualquer player MPRIS) durante a gravação e retoma só o que ela pausou. |
 | `save_audio` | `false` | Guarda uma cópia de cada gravação (modo wav). Desligado = nunca salva. |
-| `save_audio_dir` | `""` | Onde salvar; vazio = `~/.local/share/tabelha/tabelhawhisper/recordings`. |
+| `save_audio_dir` | `""` | Onde salvar; vazio = `~/.local/share/dms-dictation/recordings`. |
 | `send_to_agent` | `false` | Envia a transcrição pro painel de agente focado no herdr. |
 
 ### Enviar pra um agente no herdr
 
-Pare a gravação com `tabelhawhisper.sh --send` (por exemplo num bind
+Pare a gravação com `dms-dictation.sh --send` (por exemplo num bind
 `Mod+Shift+E`) e a transcrição é digitada no painel de agente do herdr que
 estava focado naquele momento e enviada com Enter, mesmo que você troque de
 janela no meio tempo. O alvo precisa ser uma única janela de terminal com uma
@@ -78,14 +78,14 @@ Requisitos: Python 3.12+, PipeWire (`pw-record`), DankMaterialShell (pra
 pílula e o widget de histórico), `notify-send` e `wl-clipboard`.
 
 ```bash
-git clone https://github.com/TAbelha/tabelhawhisper.git
-cd tabelhawhisper
+git clone https://github.com/ianptkcs/dms-dictation.git
+cd dms-dictation
 ./install.sh
 ```
 
 O instalador sincroniza o ambiente uv (faster-whisper, numpy, etc.),
 configura o atalho do niri (`Mod+E`), cria o symlink do plugin DMS e cria o
-arquivo de config em `~/.config/tabelha/tabelhawhisper/config.toml`.
+arquivo de config em `~/.config/dms-dictation/config.toml`.
 
 ## Desenvolvimento
 
@@ -118,6 +118,6 @@ Veja [CHANGELOG.md](CHANGELOG.md) para o histórico de versões.
 ## Licença
 
 [AGPL-3.0](LICENSE) — copyleft forte: você pode usar, modificar e até
-hospedar o tabelhawhisper comercialmente, mas qualquer versão modificada,
+hospedar o dms-dictation comercialmente, mas qualquer versão modificada,
 incluindo uma rodando como serviço de rede (SaaS), tem que continuar open
 source sob a mesma licença.

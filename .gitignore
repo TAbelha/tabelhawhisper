@@ -8,7 +8,7 @@ __pycache__/
 *.egg-info/
 
 # Runtime artifacts (also live in /tmp, just in case)
-tabelhawhisper*.json
-tabelhawhisper*.wav
-tabelhawhisper*.log
-tabelhawhisper*.pids
+dms-dictation*.json
+dms-dictation*.wav
+dms-dictation*.log
+dms-dictation*.pids

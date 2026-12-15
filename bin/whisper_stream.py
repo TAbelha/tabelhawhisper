@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Streaming transcriber for tabelhawhisper (v2.0).
+"""Streaming transcriber for dms-dictation (v2.0).
 
 Reads raw PCM16 mono 16 kHz from stdin, keeps a rolling buffer,
 re-transcribes periodically, and writes audio levels to the dedicated

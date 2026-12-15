@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.0.0
+
+- **Breaking:** the project is now `dms-dictation` (was `tabelhawhisper`) and lives at `github.com/ianptkcs/dms-dictation`. Renamed with it: the DMS plugin id and IPC target (`dms ipc call dmsDictation ...`), plugin dir, `bin/dms_dictation.py`, config dir (`~/.config/dms-dictation/`), recordings dir (`~/.local/share/dms-dictation/recordings`), niri wrapper (`dms-dictation.sh`), `/tmp/dms-dictation*` runtime files, process names (`dms-dictation`, `dms-dictate-tx`), `DMS_DICTATION_CONFIG` env var
+- `install.sh` migrates the old config dir (keeping `history.json`) and the saved recordings, and removes the old plugin symlink and niri wrapper
+- After upgrading: re-run `install.sh` while nothing is recording, re-enable the DMS Dictation plugin in DMS, and point the Mod+E bind at `dms-dictation.sh`
+
 ## 3.1.0
 
 - `languages` (default `["pt", "en"]`): language auto-detection only picks among these codes, so a music-only stretch at the end of a take no longer comes out as Korean/Russian (it can still be transcribed as short pt/en junk)

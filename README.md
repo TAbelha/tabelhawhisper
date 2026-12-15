@@ -1,6 +1,6 @@
 <div align="center">
 
-# tabelhawhisper
+# dms-dictation
 
 **Local voice dictation for Linux: press a key, speak, text lands in your clipboard.**
 
@@ -44,8 +44,8 @@ rises above it. The gate affects the bars only, not the transcription.
 
 ## Configuration
 
-`~/.config/tabelha/tabelhawhisper/config.toml` (see
-[`config/tabelhawhisper.toml.example`](config/tabelhawhisper.toml.example)).
+`~/.config/dms-dictation/config.toml` (see
+[`config/dms-dictation.toml.example`](config/dms-dictation.toml.example)).
 Besides model/language/mode:
 
 | Key | Default | What it does |
@@ -54,12 +54,12 @@ Besides model/language/mode:
 | `compute_type` | `""` | Weight precision. Empty = `int8` on the CPU (about twice as fast as `float32`) and the model's own (`float16`) on CUDA. |
 | `pause_media` | `true` | Pause playing media (Spotify, browser video, any MPRIS player) during a take and resume only what it paused. |
 | `save_audio` | `false` | Keep a copy of each take (wav mode). Off means never saved. |
-| `save_audio_dir` | `""` | Where to save; empty = `~/.local/share/tabelha/tabelhawhisper/recordings`. |
+| `save_audio_dir` | `""` | Where to save; empty = `~/.local/share/dms-dictation/recordings`. |
 | `send_to_agent` | `false` | Submit the transcript to the focused herdr agent pane. |
 
 ### Send to a herdr agent
 
-Stop with `tabelhawhisper.sh --send` (for example a `Mod+Shift+E` bind) and
+Stop with `dms-dictation.sh --send` (for example a `Mod+Shift+E` bind) and
 the transcript is typed into the herdr agent pane that was focused at that
 moment and submitted with Enter, even if you switch windows meanwhile. The
 target must be a single terminal window running one herdr session whose
@@ -76,14 +76,14 @@ Requirements: Python 3.12+, PipeWire (`pw-record`), DankMaterialShell (for
 the pill and history widget), `notify-send` and `wl-clipboard`.
 
 ```bash
-git clone https://github.com/TAbelha/tabelhawhisper.git
-cd tabelhawhisper
+git clone https://github.com/ianptkcs/dms-dictation.git
+cd dms-dictation
 ./install.sh
 ```
 
 The installer syncs the uv environment (faster-whisper, numpy, etc.), sets up
 the niri keybind wrapper (`Mod+E`), symlinks the DMS plugin, and creates the
-config file at `~/.config/tabelha/tabelhawhisper/config.toml`.
+config file at `~/.config/dms-dictation/config.toml`.
 
 ## Development
 
@@ -116,5 +116,5 @@ See [CHANGELOG.md](CHANGELOG.md) for the version history.
 ## License
 
 [AGPL-3.0](LICENSE) — strong copyleft: you may use, modify and even host
-tabelhawhisper commercially, but any modified version, including one running
+dms-dictation commercially, but any modified version, including one running
 as a network service (SaaS), has to stay open source under the same license.

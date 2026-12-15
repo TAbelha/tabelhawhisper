@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import tabelhawhisper as tw
+import dms_dictation as tw
 import whisper_core
 from test_queue_flow import _recording, env  # noqa: F401
 from whisper_core import load_config, read_state, write_state
@@ -172,7 +172,7 @@ def _fake_recorder(monkeypatch: pytest.MonkeyPatch, *, alive: bool) -> None:
 
 
 def test_pause_media_is_on_by_default() -> None:
-    assert load_config(Path("/nonexistent/tabelhawhisper-test.toml"))["pause_media"] is True
+    assert load_config(Path("/nonexistent/dms-dictation-test.toml"))["pause_media"] is True
 
 
 def test_start_pauses_and_stop_resumes(env, bus, monkeypatch) -> None:  # noqa: F811

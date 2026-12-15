@@ -9,7 +9,7 @@ import qs.Modules.Plugins
 
 PluginComponent {
     id: root
-    pluginId: "tabelhawhisper"
+    pluginId: "dmsDictation"
 
     property var historyEntries: []
     property int expandedIndex: -1
@@ -17,7 +17,7 @@ PluginComponent {
     // --- FileView: history (polling — atomic writes break watchChanges/inotify) ---
     FileView {
         id: historyFile
-        path: Qt.home() + "/.config/tabelha/tabelhawhisper/history.json"
+        path: Qt.home() + "/.config/dms-dictation/history.json"
         printErrors: false
         onLoaded: {
             try {
@@ -113,7 +113,7 @@ PluginComponent {
                     id: headerTitle
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "TAbelhaWhisper" + (root.historyEntries.length > 0 ? " (" + root.historyEntries.length + ")" : "")
+                    text: "DMS Dictation" + (root.historyEntries.length > 0 ? " (" + root.historyEntries.length + ")" : "")
                     font.pixelSize: Theme.fontSizeMedium
                     font.weight: Font.Bold
                     color: Theme.surfaceText
@@ -134,7 +134,7 @@ PluginComponent {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            var path = Qt.home() + "/.config/tabelha/tabelhawhisper/history.json";
+                            var path = Qt.home() + "/.config/dms-dictation/history.json";
                             Quickshell.execDetached(["bash", "-c", "echo '{\"entries\":[]}' > '" + path + "'"]);
                             root.historyEntries = [];
                         }

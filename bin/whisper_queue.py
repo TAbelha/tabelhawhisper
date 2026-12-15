@@ -1,9 +1,9 @@
-"""On-disk transcription queue for tabelhawhisper.
+"""On-disk transcription queue for dms-dictation.
 
-Each finished recording becomes a job file ``/tmp/tabelhawhisper-queue/<id>.json``
+Each finished recording becomes a job file ``/tmp/dms-dictation-queue/<id>.json``
 (``id`` = recording start in epoch milliseconds, so names sort oldest first).
 A single worker process, guarded by an flock on ``worker.lock``, drains the
-queue in order. The pill reads ``/tmp/tabelhawhisper-queue.json``
+queue in order. The pill reads ``/tmp/dms-dictation-queue.json``
 (``{"pending": n}``) to show how many takes are still waiting.
 
 The queue is deliberately separate from the recorder state file: the recorder
@@ -20,8 +20,8 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-QUEUE_DIR = Path("/tmp/tabelhawhisper-queue")
-QUEUE_STATUS_PATH = Path("/tmp/tabelhawhisper-queue.json")
+QUEUE_DIR = Path("/tmp/dms-dictation-queue")
+QUEUE_STATUS_PATH = Path("/tmp/dms-dictation-queue.json")
 MAX_ATTEMPTS = 2  # a job whose worker died this many times is given up
 
 _worker_lock_fd: int | None = None

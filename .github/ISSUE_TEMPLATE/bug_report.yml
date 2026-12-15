@@ -1,5 +1,5 @@
 name: Bug report
-description: Reportar um comportamento incorreto no tabelhawhisper
+description: Reportar um comportamento incorreto no dms-dictation
 labels: ['bug']
 body:
   - type: textarea
@@ -14,7 +14,7 @@ body:
     attributes:
       label: Passos para reproduzir
       placeholder: |
-        1. Aperte Mod+E (ou rode 'twhisper')
+        1. Aperte Mod+E (ou rode 'dms-dictation.sh')
         2. Navegue até '...'
         3. Veja o erro
     validations:
@@ -23,7 +23,7 @@ body:
     id: environment
     attributes:
       label: Ambiente
-      placeholder: SO, terminal/emulador, versão do tabelhawhisper (ou commit, se rodando do source)
+      placeholder: SO, terminal/emulador, versão do dms-dictation (ou commit, se rodando do source)
     validations:
       required: false
   - type: textarea

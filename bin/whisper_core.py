@@ -1,16 +1,16 @@
-"""Shared helpers for tabelhawhisper: config, model, and the on-disk state file.
+"""Shared helpers for dms-dictation: config, model, and the on-disk state file.
 
-The state file at ``/tmp/tabelhawhisper.json`` is the single source of truth
-shared between the orchestrator (tabelhawhisper), the streaming transcriber
+The state file at ``/tmp/dms-dictation.json`` is the single source of truth
+shared between the orchestrator (dms-dictation), the streaming transcriber
 (whisper_stream) and the dms pill widget. It always carries at least
 ``state`` (``recording`` | ``paused`` | ``transcribing`` | ``done`` | ``idle`` | ``error``)
 and, while recording, ``start`` (epoch seconds) so the pill can show elapsed time.
 
-Levels are written to a dedicated file (``/tmp/tabelhawhisper-levels.json``) by the
+Levels are written to a dedicated file (``/tmp/dms-dictation-levels.json``) by the
 wav writer thread or the streaming transcriber, avoiding thread-safety issues with
 the main state file.
 
-History is persisted in ``~/.config/tabelha/tabelhawhisper/history.json`` as a
+History is persisted in ``~/.config/dms-dictation/history.json`` as a
 ring buffer of completed/errored transcriptions.
 
 Wave bar levels go through a ``NoiseGate`` that tracks the background floor, so
@@ -34,15 +34,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-STATE_PATH = Path("/tmp/tabelhawhisper.json")
-LEVELS_PATH = Path("/tmp/tabelhawhisper-levels.json")
-HISTORY_DIR = Path.home() / ".config" / "tabelha" / "tabelhawhisper"
+STATE_PATH = Path("/tmp/dms-dictation.json")
+LEVELS_PATH = Path("/tmp/dms-dictation-levels.json")
+HISTORY_DIR = Path.home() / ".config" / "dms-dictation"
 HISTORY_PATH = HISTORY_DIR / "history.json"
-DEFAULT_RECORDINGS_DIR = (
-    Path.home() / ".local" / "share" / "tabelha" / "tabelhawhisper" / "recordings"
-)
+DEFAULT_RECORDINGS_DIR = Path.home() / ".local" / "share" / "dms-dictation" / "recordings"
 CONFIG_PATH = Path(
-    os.environ.get("TABELHAWHISPER_CONFIG", "~/.config/tabelha/tabelhawhisper/config.toml")
+    os.environ.get("DMS_DICTATION_CONFIG", "~/.config/dms-dictation/config.toml")
 ).expanduser()
 
 DEFAULTS = {

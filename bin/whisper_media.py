@@ -1,6 +1,6 @@
 """Pause media players while a take is being recorded (MPRIS over the session bus).
 
-The players a take paused are listed in ``/tmp/tabelhawhisper-media.json`` so that
+The players a take paused are listed in ``/tmp/dms-dictation-media.json`` so that
 ``stop``, which runs in another process, resumes those and nothing else. Players are
 kept by unique bus name (``:1.42``): a player that was restarted gets a new one.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from whisper_core import _atomic_write_json, read_state
 
-MEDIA_PATH = Path("/tmp/tabelhawhisper-media.json")
+MEDIA_PATH = Path("/tmp/dms-dictation-media.json")
 MPRIS_PREFIX = "org.mpris.MediaPlayer2."
 PLAYER_IFACE = "org.mpris.MediaPlayer2.Player"
 PLAYER_PATH = "/org/mpris/MediaPlayer2"

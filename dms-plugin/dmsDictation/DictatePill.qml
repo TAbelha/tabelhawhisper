@@ -10,8 +10,8 @@ import qs.Modules.Plugins
 
 PluginComponent {
     id: root
-    pluginId: "tabelhawhisper"
-    layerNamespacePlugin: "tabelhawhisper"
+    pluginId: "dmsDictation"
+    layerNamespacePlugin: "dmsDictation"
 
     // --- State ---
     property bool isRecording: false
@@ -100,9 +100,9 @@ PluginComponent {
 
     function loadPosition() {
         if (!pluginService) return;
-        var savedX = pluginService.loadPluginData("tabelhawhisper", "pillX", -1);
-        var savedY = pluginService.loadPluginData("tabelhawhisper", "pillY", 12);
-        var savedScreen = pluginService.loadPluginData("tabelhawhisper", "pillScreenName", "");
+        var savedX = pluginService.loadPluginData("dmsDictation", "pillX", -1);
+        var savedY = pluginService.loadPluginData("dmsDictation", "pillY", 12);
+        var savedScreen = pluginService.loadPluginData("dmsDictation", "pillScreenName", "");
         if (typeof savedX === "number") root.pillX = savedX;
         if (typeof savedY === "number") root.pillY = savedY;
         if (typeof savedScreen === "string" && savedScreen.length > 0) {
@@ -139,9 +139,9 @@ PluginComponent {
                 if (isNearRight) root.pillX = rightLimit;
             }
         }
-        pluginService.savePluginData("tabelhawhisper", "pillX", root.pillX);
-        pluginService.savePluginData("tabelhawhisper", "pillY", root.pillY);
-        pluginService.savePluginData("tabelhawhisper", "pillScreenName", root.pillScreenName);
+        pluginService.savePluginData("dmsDictation", "pillX", root.pillX);
+        pluginService.savePluginData("dmsDictation", "pillY", root.pillY);
+        pluginService.savePluginData("dmsDictation", "pillScreenName", root.pillScreenName);
         root.pillScreenPersisted = true;
     }
 
@@ -197,7 +197,7 @@ PluginComponent {
     // --- FileView: state ---
     FileView {
         id: stateFile
-        path: "/tmp/tabelhawhisper.json"
+        path: "/tmp/dms-dictation.json"
         printErrors: false
         onLoaded: {
             try { root.stateObj = JSON.parse(text()); }
@@ -216,7 +216,7 @@ PluginComponent {
     // --- FileView: levels ---
     FileView {
         id: levelsFile
-        path: "/tmp/tabelhawhisper-levels.json"
+        path: "/tmp/dms-dictation-levels.json"
         printErrors: false
         onLoaded: {
             try { root.levelsObj = JSON.parse(text()); }
@@ -235,7 +235,7 @@ PluginComponent {
     // --- FileView: transcription queue ({"pending": n}) ---
     FileView {
         id: queueFile
-        path: "/tmp/tabelhawhisper-queue.json"
+        path: "/tmp/dms-dictation-queue.json"
         printErrors: false
         onLoaded: {
             try { root.queueObj = JSON.parse(text()); }
@@ -297,7 +297,7 @@ PluginComponent {
 
     // --- IPC ---
     IpcHandler {
-        target: "tabelhawhisper"
+        target: "dmsDictation"
         function ping(): string { return "pong"; }
         function status(): string { return JSON.stringify(root.stateObj); }
         function hide(): string { root.pillVisible = false; return "hidden"; }
@@ -351,7 +351,7 @@ PluginComponent {
         screen: pillScreen()
 
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "dms-pill-tabelhawhisper"
+        WlrLayershell.namespace: "dms-pill-dictation"
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
