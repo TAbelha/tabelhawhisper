@@ -31,7 +31,11 @@ RETRANSCRIBE_EVERY = 2.0
 def main() -> None:
     cfg = load_config()
     model = get_model(
-        cfg["model"], cfg["language"], cfg.get("device", "cpu"), languages=cfg.get("languages")
+        cfg["model"],
+        cfg["language"],
+        cfg.get("device", "cpu"),
+        languages=cfg.get("languages"),
+        compute_type=cfg.get("compute_type", ""),
     )
     lang, multilingual = transcribe_options(cfg)
     beam_size = cfg.get("beam_size", 5)

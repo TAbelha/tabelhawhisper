@@ -54,6 +54,7 @@ DEFAULTS = {
     "history_size": 100,
     "engine": "faster-whisper",
     "device": "cpu",  # cpu | cuda (falls back to cpu if CUDA is unavailable)
+    "compute_type": "",  # empty -> int8 on cpu (~2x faster), the model's own on cuda
     "beam_size": 5,  # higher = more accurate, slower
     "mode": "wav",  # wav | streaming
     "save_audio": False,  # keep a copy of every recording (only `true` enables it)
@@ -312,21 +313,38 @@ def restrict_languages(model: Any, languages: object) -> None:
 _MODEL = None
 
 
+def _load_model(faster_whisper: Any, model_size: str, device: str, compute_type: str) -> Any:
+    """Load from the local Hugging Face cache; go online only to download a missing model.
+
+    Otherwise every load asks huggingface.co for the latest revision with no timeout,
+    so a connection that drops mid-handshake held each take for ~2 min.
+    """
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    kw = {"device": device, "compute_type": compute_type}
+    try:
+        return faster_whisper.WhisperModel(model_size, **kw, local_files_only=True)
+    except LocalEntryNotFoundError:
+        return faster_whisper.WhisperModel(model_size, **kw)
+
+
 def get_model(
     model_size: str,
     language: str | None = None,
     device: str = "cpu",
     languages: object = None,
+    compute_type: str = "",
 ):
     import faster_whisper
 
     global _MODEL
     if _MODEL is None:
+        compute_type = compute_type or ("int8" if device == "cpu" else "default")
         try:
-            _MODEL = faster_whisper.WhisperModel(model_size, device=device)
+            _MODEL = _load_model(faster_whisper, model_size, device, compute_type)
         except Exception:
             if device != "cpu":
-                _MODEL = faster_whisper.WhisperModel(model_size, device="cpu")
+                _MODEL = _load_model(faster_whisper, model_size, "cpu", "int8")
             else:
                 raise
     restrict_languages(_MODEL, languages)
@@ -356,8 +374,9 @@ def transcribe_file(
     multilingual: bool = True,
     beam_size: int = 5,
     languages: object = None,
+    compute_type: str = "",
 ) -> str:
-    model = get_model(model_size, language, device, languages=languages)
+    model = get_model(model_size, language, device, languages=languages, compute_type=compute_type)
     lang, ml = transcribe_options({"language": language, "multilingual": multilingual})
     segments, _ = model.transcribe(
         path,

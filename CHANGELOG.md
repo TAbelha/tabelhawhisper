@@ -5,6 +5,8 @@
 - `languages` (default `["pt", "en"]`): language auto-detection only picks among these codes, so a music-only stretch at the end of a take no longer comes out as Korean/Russian (it can still be transcribed as short pt/en junk)
 - Fix: a pinned `language` was overridden by per-segment detection when `multilingual = true`; pinning now disables it
 - Wave bars: when louder background music resumes mid-take, the gate re-learns the floor within ~6 s instead of ~30 s
+- Fix: a take could sit at "Transcrevendo..." for ~2 min when the network dropped, because each transcription asked huggingface.co for a newer model revision with no timeout; a downloaded model now loads offline, and the network is used only to download a missing one
+- `compute_type` (default `""`: `int8` on the CPU, the model's own precision on CUDA): the model used to run in `float32` on the CPU (its float16 weights were converted at load); `int8` transcribes about twice as fast with the same text
 
 ## 3.0.0
 

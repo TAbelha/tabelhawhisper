@@ -199,6 +199,23 @@ def test_worker_drains_queue_in_order(env: dict, monkeypatch: pytest.MonkeyPatch
     assert len(hist) == 3
 
 
+def test_worker_uses_configured_compute_type(env: dict, monkeypatch) -> None:
+    tmp = env["tmp"]
+    _make_wav(tmp / "tabelhawhisper-1000.wav")
+    whisper_queue.enqueue(
+        {"id": "1000", "wav": str(tmp / "tabelhawhisper-1000.wav"), "mode": "wav", "attempts": 0}
+    )
+    seen: list = []
+    monkeypatch.setattr(
+        tw, "transcribe_file", lambda *_a, **k: seen.append(k.get("compute_type")) or "t"
+    )
+    cfg = {"model": "x", "language": "pt", "compute_type": "float32"}
+    monkeypatch.setattr(tw, "load_config", lambda: cfg)
+    monkeypatch.setattr(tw, "_set_procname", lambda _n: None)
+    tw.work()
+    assert seen == ["float32"]
+
+
 def test_worker_transcribe_error_goes_to_history(env: dict, monkeypatch) -> None:
     tmp = env["tmp"]
     _make_wav(tmp / "tabelhawhisper-1000.wav")

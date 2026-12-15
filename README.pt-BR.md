@@ -53,6 +53,7 @@ Além de modelo/idioma/modo:
 | Chave | Padrão | O que faz |
 | --- | --- | --- |
 | `languages` | `["pt", "en"]` | Idiomas entre os quais a detecção automática escolhe (por trecho com `multilingual`); `[]` libera todos. |
+| `compute_type` | `""` | Precisão dos pesos. Vazio = `int8` na CPU (cerca de 2x mais rápido que `float32`) e a do próprio modelo (`float16`) na CUDA. |
 | `save_audio` | `false` | Guarda uma cópia de cada gravação (modo wav). Desligado = nunca salva. |
 | `save_audio_dir` | `""` | Onde salvar; vazio = `~/.local/share/tabelha/tabelhawhisper/recordings`. |
 | `send_to_agent` | `false` | Envia a transcrição pro painel de agente focado no herdr. |
