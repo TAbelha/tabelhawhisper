@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.1.0
+
 - `languages` (default `["pt", "en"]`): language auto-detection only picks among these codes, so a music-only stretch at the end of a take no longer comes out as Korean/Russian (it can still be transcribed as short pt/en junk)
 - Fix: a pinned `language` was overridden by per-segment detection when `multilingual = true`; pinning now disables it
 - Wave bars: when louder background music resumes mid-take, the gate re-learns the floor within ~6 s instead of ~30 s
